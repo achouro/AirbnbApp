@@ -36,7 +36,9 @@ out/
 ### VS Code ###
 .vscode/
 
-
+.env
+.env
+.env
 application.properties
 # Project exclude paths
 /target/
