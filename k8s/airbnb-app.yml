@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airbnb-app
+  namespace: airbnb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: airbnb-app
+  template:
+    metadata:
+      labels:
+        app: airbnb-app
+    spec:
+      containers:
+        - name: airbnb-app
+          image: ${IMAGE_REGISTRY}/airbnb-app:${IMAGE_TAG}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=75.0"
+          envFrom:
+            - configMapRef:
+                name: airbnb-config
+            - secretRef:
+                name: airbnb-secrets
+          resources:
+            requests:
+              memory: "384Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: airbnb-app
+  namespace: airbnb
+spec:
+  type: ClusterIP
+  selector:
+    app: airbnb-app
+  ports:
+    - port: 8080
+      targetPort: 8080
